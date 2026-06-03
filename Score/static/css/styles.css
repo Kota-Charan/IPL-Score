@@ -1,0 +1,214 @@
+:root {
+    --bg-deep: #0b0f19;
+    --bg-surface: #131a26;
+    --bg-card: #1c2635;
+    --border-glow: #24344d;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --neon-cyan: #06b6d4;
+    --neon-green: #10b981;
+    --neon-orange: #f59e0b;
+    --neon-red: #ef4444;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-deep);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+}
+
+.navbar {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-glow);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar .brand {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+}
+
+.navbar .brand span {
+    color: var(--neon-cyan);
+}
+
+.nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    margin-left: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--neon-cyan);
+}
+
+.container {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 0 16px 80px 16px;
+}
+
+.card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.scoreboard-header {
+    text-align: center;
+}
+
+.badge-live {
+    background: var(--neon-red);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+.team-row-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+}
+
+.team-title {
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.score-digits {
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.overs-subtext {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.balls-container {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    overflow-x: auto;
+}
+
+.ball-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #2a374a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.ball-circle.w-4 { color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
+.ball-circle.w-6 { background: var(--neon-orange); color: #000; }
+.ball-circle.w-W { background: var(--neon-red); color: white; }
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th {
+    text-align: left;
+    color: var(--text-secondary);
+    font-size: 12px;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border-glow);
+}
+
+.data-table td {
+    padding: 12px 4px;
+    font-size: 14px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.slider-group {
+    margin-bottom: 16px;
+}
+
+.slider-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.slider-control {
+    width: 100%;
+    accent-color: var(--neon-cyan);
+}
+
+.btn-action {
+    background: var(--neon-cyan);
+    color: var(--bg-deep);
+    border: none;
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.arc-wrap {
+    position: relative;
+    width: 200px;
+    height: 100px;
+    margin: 20px auto;
+    overflow: hidden;
+}
+
+.arc-bar {
+    position: absolute;
+    top: 0; left: 0; width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 12px solid #222;
+    border-top-color: var(--neon-cyan);
+    border-right-color: var(--neon-cyan);
+    transform: rotate(-45deg);
+}
+
+.comm-item {
+    display: flex;
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-glow);
+}
+
+.comm-tag {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.comm-tag.wicket { background: var(--neon-red); }
+.comm-tag.boundary { background: var(--neon-orange); color: #000; }

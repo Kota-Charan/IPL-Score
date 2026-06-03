@@ -1,0 +1,98 @@
+{% extends 'Score/base.html' %}
+
+{% block title %}Match Intelligence - IPL PRO{% endblock %}
+
+{% block content %}
+<div class="card" style="border-bottom: 4px solid var(--neon-cyan);">
+    <h2 style="margin: 0; color: var(--neon-cyan); font-size: 20px;">AI PREDICTION ENGINE</h2>
+    <p style="color: var(--text-secondary); font-size: 12px; margin-bottom: 20px;">Simulate match scenarios using historical 10M+ data points.</p>
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="slider-group">
+            <label><span>Wickets Lost</span> <strong id="w_val" style="color: var(--neon-red);">{{ selected_wickets }}</strong></label>
+            <input type="range" name="wickets" min="0" max="9" value="{{ selected_wickets }}" class="slider-control" oninput="document.getElementById('w_val').innerText = this.value">
+        </div>
+        
+        <div class="slider-group">
+            <label><span>Required Run Rate</span> <strong id="r_val" style="color: var(--neon-cyan);">{{ selected_rrr }}</strong></label>
+            <input type="range" name="rrr" min="4" max="25" step="0.1" value="{{ selected_rrr }}" class="slider-control" oninput="document.getElementById('r_val').innerText = this.value">
+        </div>
+
+        <div class="slider-group">
+            <label><span>Overs Remaining</span> <strong id="o_val" style="color: var(--neon-green);">{{ selected_overs }}</strong></label>
+            <input type="range" name="overs" min="1" max="20" step="0.1" value="{{ selected_overs }}" class="slider-control" oninput="document.getElementById('o_val').innerText = this.value">
+        </div>
+
+        <button type="submit" class="btn-action" style="margin-top: 10px;">📊 RECALCULATE ODDS</button>
+    </form>
+</div>
+
+<div class="card" style="border-top: 4px solid var(--neon-orange);">
+    <h3 style="margin-top: 0; font-size: 14px; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; text-align: center;">
+        Win Probability Matrix
+    </h3>
+    
+    <div class="prob-container" style="background: #1e293b; height: 32px; border-radius: 8px; overflow: hidden; display: flex; margin: 25px 0 15px 0; border: 1px solid var(--border-glow);">
+        <div style="width: {{ sim_odds_a }}%; background: linear-gradient(90deg, #0284c7, var(--neon-cyan)); display: flex; align-items: center; padding-left: 12px; font-weight: 800; font-size: 14px; color: white; transition: width 0.4s ease-in-out;">
+            {{ analysis.match.team_a.short_name|default:"MI" }} ({{ sim_odds_a }}%)
+        </div>
+        <div style="width: {{ sim_odds_b }}%; background: linear-gradient(90deg, var(--neon-orange), #ea580c); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; font-weight: 800; font-size: 14px; color: #0b0f19; transition: width 0.4s ease-in-out;">
+            ({{ sim_odds_b }}%) {{ analysis.match.team_b.short_name|default:"CSK" }}
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 15px;">
+        <div style="flex: 1; background: rgba(6, 182, 212, 0.05); border: 1px solid rgba(6, 182, 212, 0.2); padding: 15px; border-radius: 12px; text-align: center;">
+            <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">
+                {{ analysis.match.team_a.name|default:"Mumbai Indians" }}
+            </div>
+            <span style="color: var(--neon-cyan); font-size: 36px; font-weight: 800;">{{ sim_odds_a }}&#37;</span>
+        </div>
+
+        <div style="flex: 1; background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); padding: 15px; border-radius: 12px; text-align: center;">
+            <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">
+                {{ analysis.match.team_b.name|default:"Chennai Super Kings" }}
+            </div>
+            <span style="color: var(--neon-orange); font-size: 36px; font-weight: 800;">{{ sim_odds_b }}&#37;</span>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top: 0; font-size: 14px; color: var(--text-secondary); text-transform: uppercase;">Head-to-Head History</h3>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Last 10 Encounters ({{ analysis.match.team_a.short_name|default:"MI" }} POV)</p>
+    
+    <div style="display: flex; gap: 6px; justify-content: center;">
+        {% for result in h2h %}
+            <div style="width: 32px; height: 32px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px;
+                {% if result == 'W' %} background: var(--neon-green); color: #000; {% else %} background: var(--neon-red); color: white; {% endif %}">
+                {{ result }}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top: 0; font-size: 14px; color: var(--text-secondary); text-transform: uppercase;">Venue Metrics: {{ analysis.match.venue|default:"Eden Gardens"|truncatechars:18 }}</h3>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+        <div style="background: var(--bg-deep); padding: 15px; border-radius: 12px; text-align: center; border: 1px solid var(--border-glow);">
+            <small style="color: var(--text-secondary); font-size: 10px; font-weight: bold; letter-spacing: 0.5px;">AVG 1ST INN</small>
+            <div style="font-size: 22px; font-weight: 800; color: var(--neon-cyan); margin-top: 4px;">{{ venue.avg_score }}</div>
+        </div>
+        <div style="background: var(--bg-deep); padding: 15px; border-radius: 12px; text-align: center; border: 1px solid var(--border-glow);">
+            <small style="color: var(--text-secondary); font-size: 10px; font-weight: bold; letter-spacing: 0.5px;">WIN % BOWL 1ST</small>
+            <div style="font-size: 22px; font-weight: 800; color: var(--neon-green); margin-top: 4px;">{{ venue.bowl_first_win }}%</div>
+        </div>
+    </div>
+
+    <div style="margin-top: 20px; padding: 15px; background: rgba(16, 185, 129, 0.03); border-left: 3px solid var(--neon-green); border-radius: 4px;">
+        <h4 style="margin: 0; color: var(--neon-green); font-size: 13px;">Predictive Engine Insight</h4>
+        <p style="margin: 5px 0 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
+            {{ analysis.key_insight|default:"Current calculations indicate the dew factor will shift entry criteria heavily toward the chasing side starting around the 12th over line." }}
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'Score/base.html' %}
+{% block content %}
+{% if live_data %}
+<div class="card scoreboard-header">
+    <span class="badge-live">Innings 2 • Live</span>
+    
+    <div class="team-row-display">
+        <div class="team-title">{{ live_data.match.team_a.short_name }}</div>
+        <div class="score-digits">{{ live_data.match.target }} <span class="overs-subtext">Target</span></div>
+    </div>
+    
+    <div style="background: #1e293b; height: 1px; margin: 15px 0;"></div>
+
+    <div class="team-row-display">
+        <div class="team-title" style="color: var(--neon-cyan);">{{ live_data.match.team_b.short_name }}</div>
+        <div class="score-digits" style="color: var(--neon-cyan);">
+            {{ live_data.runs }}/{{ live_data.wickets }}
+            <span class="overs-subtext" style="color: var(--neon-cyan);">({{ live_data.overs }} Ov)</span>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-around; font-size: 13px; color: var(--text-secondary); margin-top: 15px;">
+        <div>CRR: <strong>{{ live_data.current_run_rate }}</strong></div>
+        <div>RRR: <strong style="color: var(--neon-green);">{{ live_data.required_run_rate }}</strong></div>
+        <div>Partnership: <strong>{{ live_data.partnership_runs }} ({{ live_data.partnership_balls }})</strong></div>
+    </div>
+</div>
+
+<div class="card">
+    <h4 style="margin: 0 0 10px 0; font-size: 12px; text-transform: uppercase; color: var(--text-secondary);">Last Deliveries</h4>
+    <div class="balls-container">
+        {% for ball in live_data.get_recent_balls_list %}
+            <div class="ball-circle {% if ball == '4' %}w-4{% elif ball == '6' %}w-6{% elif ball == 'W' %}w-W{% endif %}">
+                {{ ball }}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top: 0; font-size: 16px; color: var(--neon-cyan);">🏏 {{ live_data.match.team_b.name }} Batting</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Batsman</th>
+                <th>R</th>
+                <th>B</th>
+                <th>SR</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>{{ live_data.batsman_one.name }}*</strong></td>
+                <td><strong>{{ live_data.batsman_one_runs }}</strong></td>
+                <td>{{ live_data.batsman_one_balls }}</td>
+                <td>{{ live_data.batsman_one.strike_rate }}</td>
+            </tr>
+            <tr>
+                <td style="color: var(--text-secondary);">{{ live_data.batsman_two.name }}</td>
+                <td style="color: var(--text-secondary);">{{ live_data.batsman_two_runs }}</td>
+                <td style="color: var(--text-secondary);">{{ live_data.batsman_two_balls }}</td>
+                <td style="color: var(--text-secondary);">{{ live_data.batsman_two.strike_rate }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3 style="margin-top: 0; font-size: 16px; color: var(--neon-orange);">🔴 Bowling Performance</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Bowler</th>
+                <th>O</th>
+                <th>M</th>
+                <th>R</th>
+                <th>W</th>
+                <th>Econ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>{{ live_data.current_bowler.name }}*</strong></td>
+                <td>{{ live_data.bowler_overs }}</td>
+                <td>{{ live_data.bowler_maidens }}</td>
+                <td>{{ live_data.bowler_runs_conceded }}</td>
+                <td style="color: var(--neon-red); font-weight: bold;">{{ live_data.bowler_wickets }}</td>
+                <td>{{ live_data.current_bowler.economy }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3 style="margin-top: 0; font-size: 16px; border-bottom: 1px solid var(--border-glow); padding-bottom: 8px;">Live Commentary</h3>
+    {% for comm in commentaries %}
+    <div class="comm-item">
+        <div class="comm-tag {% if comm.event_type == 'W' %}wicket{% elif comm.event_type == '4' or comm.event_type == '6' %}boundary{% endif %}">
+            {{ comm.event_type }}
+        </div>
+        <div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Over {{ comm.over_ball }}</div>
+            <strong style="font-size: 14px; display: block; margin: 2px 0;">{{ comm.headline }}</strong>
+            <p style="margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.4;">{{ comm.description }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card"><h3>No Live Scoreboard Sessions Active</h3></div>
+{% endif %}
+{% endblock %}
